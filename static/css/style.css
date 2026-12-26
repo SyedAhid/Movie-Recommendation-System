@@ -1,0 +1,440 @@
+:root{
+  --bg:#08080d; --bg-2:#0d0d15; --panel:#12121c; --panel-2:#171724; --panel-3:#1d1d2e;
+  --border:#262638; --border-soft:#1e1e2e;
+  --text:#f4f1ea; --muted:#a7a3b8; --faint:#6f6b84;
+  --gold:#f2b33d; --gold-2:#ffd97a;
+  /* Muted, desaturated sentiment tones - professional, not vibrant. */
+  --red:#c98a8a; --green:#8fbc9a; --amber:#c9a86a; --violet:#8b7cff;
+  --radius:18px; --shadow:0 24px 60px rgba(0,0,0,.5);
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-body:"Manrope",system-ui,-apple-system,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important} 
+html{scroll-behavior:smooth;overflow-x:clip}
+body{
+  margin:0;background:#05070d;color:var(--text);font-family:var(--font-body);
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+::selection{background:var(--gold);color:#171106}
+a{color:inherit}
+button,input,textarea,select{font:inherit}
+button{min-height:40px;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+.bg-video-wrap{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;
+  background:#060b12 url("../videos/hero-poster.jpg") center/cover no-repeat}
+.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  pointer-events:none;transform:translateZ(0);will-change:transform}
+.bg-video.failed{display:none} /* poster background above takes over */
+/* Dark overlay over the video: strong enough that every heading,
+   card and form above it stays readable, light enough that the
+   animation still reads as the page background. */
+.bg-overlay{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(90deg,rgba(5,7,14,.82) 0%,rgba(5,7,14,.66) 46%,rgba(5,7,14,.5) 78%,rgba(5,7,14,.62) 100%),
+  linear-gradient(180deg,rgba(5,7,14,.55),rgba(5,7,14,.38) 32%,rgba(5,7,14,.58) 72%,rgba(5,7,14,.78)),
+  radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(3,4,9,.55))}
+/* ambient cinema tints, now just a whisper over the video */
+.backdrop{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;z-index:-2;pointer-events:none;background:
+  radial-gradient(900px 520px at 85% -10%,rgba(242,179,61,.1),transparent 60%),
+  radial-gradient(800px 600px at -10% 30%,rgba(139,124,255,.08),transparent 60%),
+  radial-gradient(700px 500px at 50% 115%,rgba(201,138,138,.04),transparent 60%)}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .7px);background-size:4px 4px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:50;
+  background:rgba(8,8,13,.94);border-bottom:1px solid var(--border-soft)}
+.nav-in{display:flex;align-items:center;gap:18px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--font-display);
+  font-weight:800;font-size:21px;letter-spacing:-.01em}
+.brand .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,var(--gold),#e07b2a);color:#1c1204;box-shadow:0 8px 22px rgba(242,179,61,.35)}
+.brand small{display:block;font-family:var(--font-body);font-weight:600;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.nav-links{margin-left:auto;display:flex;gap:6px;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;
+  padding:10px 13px;border-radius:10px}
+.nav-links a:hover{color:var(--text);background:var(--panel-2)}
+.status-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;
+  padding:8px 13px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:rgba(18,18,28,.85)}
+.status-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none;
+  box-shadow:0 0 10px var(--amber)}
+.status-pill.live .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+
+/* hero: heading + poster wall sit directly over the full-page
+   scroll-scrubbed background video, with brighter text + soft shadow
+   so they stay readable at every frame of the animation. */
+.hero{padding:44px 0 30px;position:relative}
+.hero .lede{color:#d9d4e8}
+.hero .lede strong{color:#fff}
+.hero .eyebrow{background:rgba(8,8,13,.72)}
+.hero .hero-stats div span{color:#c0bace}
+.hero h1,.hero .hero-stats,.hero .lede{text-shadow:0 2px 20px rgba(0,0,0,.65)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:11.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2);
+  border:1px solid rgba(242,179,61,.35);background:rgba(242,179,61,.07);
+  padding:7px 13px;border-radius:999px}
+h1{font-family:var(--font-display);font-weight:800;letter-spacing:-.025em;line-height:1.02;
+  font-size:clamp(42px,6.4vw,76px);margin:20px 0 18px}
+h1 .gold{background:linear-gradient(95deg,var(--gold-2),var(--gold) 55%,#e07b2a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(16px,2vw,18.5px);color:var(--muted);max-width:560px;margin:0}
+.lede strong{color:var(--text)}
+.hero-stats{display:flex;gap:34px;margin-top:30px;flex-wrap:wrap}
+.hero-stats div b{font-family:var(--font-display);font-size:26px;display:block;line-height:1.1}
+.hero-stats div span{font-size:12.5px;color:var(--faint);font-weight:600;letter-spacing:.04em}
+
+/* Poster wall: six uniform, equal-size portrait tiles in a simple
+   3 x 2 grid*/
+.poster-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;perspective:900px}
+.poster-tile{border-radius:14px;position:relative;overflow:hidden;min-width:0;
+  aspect-ratio:2/3;
+  border:1px solid rgba(255,255,255,.09);box-shadow:var(--shadow);
+  transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
+.poster-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){.poster-tile:hover img{transform:scale(1.045)}}
+.poster-tile.tilting{transition:transform .12s ease-out,box-shadow .3s ease;z-index:3;
+  box-shadow:0 34px 64px rgba(0,0,0,.62),0 0 0 1px rgba(242,179,61,.35)}
+.poster-tile .shine{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  transition:opacity .3s ease;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 55%)}
+.poster-tile.tilting .shine{opacity:1}
+.poster-tile .big{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:800;font-size:56px;color:rgba(255,255,255,.92);
+  text-shadow:0 10px 34px rgba(0,0,0,.45)}
+/* Fallback title only: sits in its own padded scrim bar along the bottom,
+   wraps instead of clipping, and is hidden whenever a real poster shows. */
+.poster-tile .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:26px 12px 11px;font-size:11px;font-weight:700;line-height:1.35;
+  letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.95);
+  overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.8);
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+.poster-tile.has-poster .cap,.poster-tile.has-poster .big{display:none}
+.poster-tile::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 34%,rgba(0,0,0,.28))}
+
+/* search panel */
+.panel{background:linear-gradient(180deg,rgba(23,23,36,.9),rgba(16,16,26,.94));
+  border:1px solid rgba(255,255,255,.09);border-radius:22px;box-shadow:var(--shadow)}
+.search-panel{margin-top:24px;padding:26px}
+.search-panel h2{font-family:var(--font-display);font-size:23px;margin:0 0 4px;letter-spacing:-.01em}
+.search-panel .sub{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+.search-row{display:flex;gap:12px}
+.combo{position:relative;flex:1;min-width:0}
+.combo .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--faint);display:grid}
+.combo input{width:100%;height:58px;border-radius:15px;border:1px solid var(--border);
+  background:rgba(11,11,19,.94);color:var(--text);padding:0 44px 0 48px;font-size:16.5px;font-weight:600}
+.combo input::placeholder{color:var(--faint);font-weight:500}
+.combo input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,179,61,.22)}
+.combo .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;
+  border:none;border-radius:10px;background:transparent;color:var(--muted);font-size:18px;display:none}
+.combo.has-value .clear{display:block}
+.combo .clear:hover{background:var(--panel-3);color:var(--text)}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;margin:0;padding:6px;
+  list-style:none;background:rgba(20,20,32,.98);border:1px solid var(--border);border-radius:15px;
+  box-shadow:var(--shadow);max-height:330px;overflow:auto;display:none}
+.suggestions.open{display:block}
+.suggestions li{padding:12px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:15px;overflow-wrap:anywhere;
+  display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px}
+.suggestions li .hint{font-family:var(--font-mono);font-size:11px;color:var(--faint);flex:none}
+.suggestions li mark{background:transparent;color:var(--gold-2)}
+.suggestions li.active,.suggestions li:hover{background:var(--panel-3)}
+.suggestions li.empty{cursor:default;color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:15px;text-align:center;line-height:1.25;
+  padding:0 26px;height:58px;font-weight:800;font-size:15.5px;text-decoration:none;transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn-primary{background:linear-gradient(120deg,var(--gold-2),var(--gold) 60%,#e8912d);color:#1c1204;
+  box-shadow:0 12px 30px rgba(242,179,61,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(242,179,61,.36)}
+.btn-primary:disabled{opacity:.55;cursor:wait;transform:none}
+.btn-ghost{background:rgba(24,24,38,.94);color:var(--text);border:1px solid var(--border);height:48px;padding:0 20px}
+.btn-ghost:hover{border-color:var(--faint)}
+.chips-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.chips-row .label{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.chip{border:1px solid var(--border);background:rgba(13,13,21,.88);color:var(--muted);border-radius:999px;max-width:100%;overflow-wrap:anywhere;
+  padding:9px 16px;font-weight:700;font-size:13.5px;min-height:40px}
+.chip:hover{color:var(--gold-2);border-color:rgba(242,179,61,.55);background:rgba(242,179,61,.07)}
+
+.notice{display:none;gap:12px;align-items:flex-start;margin-top:18px;padding:15px 17px;border-radius:14px;
+  font-size:14.5px;border:1px solid}
+.notice.show{display:flex}
+.notice.error{background:rgba(201,138,138,.09);border-color:rgba(201,138,138,.4);color:#e3c6c6}
+.notice b{color:#fff}
+
+/* results */
+section.block{padding:52px 0 6px}
+.section-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.section-head h2{font-family:var(--font-display);font-size:clamp(28px,4vw,38px);letter-spacing:-.02em;margin:0;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.section-head p{color:#c6c1d6;margin:6px 0 0;max-width:620px;text-shadow:0 1px 12px rgba(0,0,0,.75)}
+.section-head .spacer{flex:1}
+
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(198px,100%),1fr));gap:16px}
+.movie-card{background:rgba(17,17,27,.94);border:1px solid var(--border-soft);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;height:100%;width:100%;cursor:pointer;text-align:left;color:var(--text);
+  padding:0;transition:transform .18s,border-color .18s,box-shadow .18s;animation:rise .5s both}
+.movie-card:hover{transform:translateY(-5px);border-color:rgba(242,179,61,.5);
+  box-shadow:0 22px 44px rgba(0,0,0,.5)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.poster{display:block;aspect-ratio:2/2.35;position:relative;overflow:hidden;flex:none}
+.poster .big{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);
+  font-weight:800;font-size:84px;color:rgba(255,255,255,.94);text-shadow:0 12px 36px rgba(0,0,0,.5)}
+.poster::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.15),transparent 36%,rgba(0,0,0,.45))}
+/* Real poster (API `poster` URL): covers the whole poster area. The
+   gradient + initial underneath is the fallback - it shows again if
+   the image errors (app.js removes .has-poster and the <img>). The
+   rank/rating badges sit above the image (z-index:2) and stay visible;
+   no title text is overlaid, the poster art already prints it. */
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;display:block}
+.poster.has-poster .big{display:none}
+.poster.has-poster::after{background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 30%,transparent 72%,rgba(0,0,0,.38))}
+.rank{position:absolute;top:12px;left:12px;z-index:2;font-family:var(--font-mono);font-size:11.5px;font-weight:700;
+  background:rgba(5,5,10,.62);border:1px solid rgba(255,255,255,.22);color:#fff;
+  padding:5px 10px;border-radius:999px}
+.rank.top{background:var(--gold);color:#1c1204;border-color:transparent}
+.rating{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--font-mono);font-size:12.5px;font-weight:700;background:rgba(5,5,10,.62);
+  border:1px solid rgba(255,255,255,.22);color:var(--gold-2);padding:5px 10px;border-radius:999px}
+.card-body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-body h3{font-family:var(--font-display);font-size:18.5px;line-height:1.28;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.genres{display:flex;flex-wrap:wrap;gap:6px}
+.genre{font-size:11.5px;font-weight:700;color:#c6c1d6;background:rgba(29,29,46,.92);max-width:100%;overflow-wrap:anywhere;
+  border:1px solid var(--border-soft);padding:4px 9px;border-radius:999px}
+.sim{display:block;margin-top:auto;padding-top:6px}
+.sim-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.sim-row b{font-family:var(--font-mono);font-size:15px;color:var(--gold-2);letter-spacing:0}
+.bar{display:block;height:7px;border-radius:99px;background:#23233a;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#e07b2a,var(--gold),var(--gold-2));
+  transition:width .8s cubic-bezier(.22,1,.36,1)}
+.explore{font-size:13px;font-weight:800;color:var(--muted);display:inline-flex;gap:6px;align-items:center;margin-top:4px;line-height:1.4}
+.movie-card:hover .explore,.movie-card:focus-visible .explore{color:var(--gold-2)}
+.explore span{transition:transform .18s ease}
+.movie-card:hover .explore span{transform:translateX(3px)}
+
+/* filter drawer: hidden off-canvas until the Filters button opens it.
+   It is position:fixed, so it takes no layout space and the results
+   below always use the full width. */
+.filters-btn{position:relative;gap:9px}
+.filters-badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;
+  place-items:center;background:linear-gradient(120deg,var(--gold-2),var(--gold));color:#1c1204;
+  font-family:var(--font-mono);font-size:12px;font-weight:700;line-height:1}
+.filters-badge[hidden]{display:none}
+body.drawer-open{overflow:hidden}
+.filter-overlay{position:fixed;inset:0;z-index:90;background:rgba(4,4,8,.62);
+  opacity:0;pointer-events:none;transition:opacity .32s ease}
+.filter-overlay.open{opacity:1;pointer-events:auto}
+.filters{position:fixed;top:0;right:0;z-index:100;width:min(370px,94vw);height:100dvh;
+  background:rgba(16,16,26,.98);border-left:1px solid var(--border);
+  box-shadow:-24px 0 60px rgba(0,0,0,.55);display:flex;flex-direction:column;
+  transform:translateX(105%);visibility:hidden;overscroll-behavior:contain;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s}
+.filters.open{transform:none;visibility:visible;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),visibility 0s}
+.filters-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:20px 22px 16px;border-bottom:1px solid var(--border-soft);flex:none}
+.filters-head h3{font-family:var(--font-display);font-size:21px;margin:0}
+.filters-head p{color:var(--muted);font-size:13px;margin:3px 0 0}
+.filters-close{width:44px;height:44px;flex:none;border:1px solid var(--border);border-radius:12px;
+  background:var(--panel-3);color:var(--text);font-size:20px;line-height:1;display:grid;place-items:center}
+.filters-close:hover{border-color:var(--faint);color:var(--gold-2)}
+.filters-body{flex:1;overflow-y:auto;padding:2px 22px 24px;-webkit-overflow-scrolling:touch}
+.filters-foot{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;flex:none;
+  padding:16px 22px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border-top:1px solid var(--border-soft);background:rgba(16,16,26,.97)}
+.filters-foot .btn{height:50px;padding:0 16px;border-radius:13px;font-size:14.5px}
+.filter-group{margin-top:22px}
+.filter-group>span,.filter-group>label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.genre-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.genre-list label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;min-height:38px;overflow-wrap:anywhere}
+.genre-list input{accent-color:var(--gold);width:16px;height:16px;flex:none}
+.filters select{width:100%;height:44px;border-radius:11px;border:1px solid var(--border);
+  background:rgba(11,11,19,.95);color:var(--text);padding:0 10px;font-weight:600;font-size:16px}
+.year-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;color:var(--faint)}
+.topn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.topn-row label{position:relative;border:1px solid var(--border);border-radius:11px;padding:10px 0;text-align:center;min-height:44px;display:grid;place-items:center;
+  font-weight:800;font-size:13.5px;color:var(--muted);cursor:pointer;background:rgba(11,11,19,.92)}
+.topn-row input{position:absolute;opacity:0;pointer-events:none}
+.topn-row label:has(input:checked){color:#1c1204;background:linear-gradient(120deg,var(--gold-2),var(--gold));border-color:transparent}
+.topn-row label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.clear-filters{height:50px;border-radius:13px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-weight:800;font-size:14.5px}
+.clear-filters:hover{color:var(--gold-2);border-color:rgba(242,179,61,.55)}
+.filters .hint{font-size:12.5px;color:var(--faint);margin:22px 0 0;line-height:1.55}
+.card-year{font-family:var(--font-mono);font-size:12.5px;color:var(--faint);font-weight:700;margin-top:-6px}
+.overview{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.empty-state{border:1.5px dashed var(--border);border-radius:var(--radius);padding:44px 26px;
+  text-align:center;color:#c6c1d6;background:rgba(16,16,26,.92)}
+.empty-state b{color:var(--text);font-family:var(--font-display);font-size:19px;display:block;margin-bottom:5px}
+
+.skeleton{border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;background:rgba(17,17,27,.92)}
+.skeleton .sk-poster{aspect-ratio:2/2.35;background:linear-gradient(110deg,#171724 40%,#22223a 50%,#171724 60%);
+  background-size:220% 100%;animation:shimmer 1.3s infinite}
+.skeleton .sk-body{padding:16px;display:grid;gap:11px}
+.sk-line{height:13px;border-radius:7px;background:linear-gradient(110deg,#1c1c2c 40%,#282840 50%,#1c1c2c 60%);
+  background-size:220% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{to{background-position:-220% 0}}
+
+/* sentiment */
+/* align-items:start - each panel keeps its natural height. Stretching
+   them to match left a huge empty area under the shorter review form
+   once the results panel grew tall. */
+.sentiment-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+/* On roomy desktop screens the review form sticks while you scroll the
+   (usually taller) results beside it. The min-height guard stops it
+   sticking when the form itself would not fit in the viewport. */
+@media (min-width:901px) and (min-height:780px){
+  .review-panel{position:sticky;top:92px}
+}
+.sentiment-grid .panel{padding:26px}
+.panel h3{font-family:var(--font-display);font-size:21px;margin:0 0 5px;letter-spacing:-.01em}
+.panel .sub{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+label.field{display:block;font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 8px}
+.text-input{width:100%;border-radius:13px;border:1px solid var(--border);background:rgba(11,11,19,.94);
+  color:var(--text);padding:14px 16px;font-size:16px;font-weight:600}
+textarea.text-input{min-height:128px;resize:vertical;font-weight:500;line-height:1.6}
+.text-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,179,61,.22)}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px;align-items:center}
+.examples .label{font-size:12.5px;font-weight:700;color:var(--faint);flex:1 1 100%}
+/* Example chips: neutral text, soft muted tint, subtle border and a
+   small coloured dot - no emoji, no vibrant colours. */
+.ex-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 15px;
+  font-weight:700;font-size:13px;border:1px solid;min-height:40px;color:var(--text);
+  transition:background .15s,border-color .15s}
+.ex-btn .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.ex-btn .ex-count{font-family:var(--font-mono);font-size:11px;color:var(--faint);font-weight:500}
+.ex-pos{background:rgba(143,188,154,.08);border-color:rgba(143,188,154,.32)}
+.ex-pos .dot{background:var(--green)}
+.ex-pos:hover{background:rgba(143,188,154,.15);border-color:rgba(143,188,154,.5)}
+.ex-mix{background:rgba(201,168,106,.08);border-color:rgba(201,168,106,.32)}
+.ex-mix .dot{background:var(--amber)}
+.ex-mix:hover{background:rgba(201,168,106,.15);border-color:rgba(201,168,106,.5)}
+.ex-neg{background:rgba(201,138,138,.08);border-color:rgba(201,138,138,.32)}
+.ex-neg .dot{background:var(--red)}
+.ex-neg:hover{background:rgba(201,138,138,.15);border-color:rgba(201,138,138,.5)}
+.char-count{font-family:var(--font-mono);font-size:11.5px;color:var(--faint);text-align:right;margin-top:7px}
+
+.sentiment-result{display:flex;flex-direction:column}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 17px;border-radius:999px;
+  font-weight:800;font-size:15px;border:1px solid}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.badge.Positive{background:rgba(143,188,154,.1);color:var(--green);border-color:rgba(143,188,154,.35)}
+.badge.Neutral{background:rgba(201,168,106,.1);color:var(--amber);border-color:rgba(201,168,106,.35)}
+.badge.Negative{background:rgba(201,138,138,.1);color:var(--red);border-color:rgba(201,138,138,.35)}
+.prob-big{font-family:var(--font-display);font-size:56px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.prob-big small{font-size:20px;color:var(--muted);font-weight:700}
+.decision{font-size:16.5px;font-weight:700;margin:14px 0 4px}
+.decision-sub{color:var(--muted);font-size:14.5px;margin:0}
+.gauge-wrap{margin-top:26px}
+.gauge{position:relative;display:flex;height:14px;border-radius:99px;overflow:visible}
+.gauge .zone{height:100%}
+.z-neg{width:30%;background:linear-gradient(90deg,#9e6a6a,#b98a8a);border-radius:99px 0 0 99px}
+.z-neu{width:40%;background:linear-gradient(90deg,#a98f5f,#c2a878)}
+.z-pos{width:30%;background:linear-gradient(90deg,#6f9a7d,#8fbc9a);border-radius:0 99px 99px 0}
+.marker{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:#fff;
+  border:5px solid #101018;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 6px 18px rgba(0,0,0,.55);
+  transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.22,1,.36,1)}
+.gauge-labels{display:flex;justify-content:space-between;margin-top:12px;
+  font-family:var(--font-mono);font-size:11px;color:var(--faint)}
+.gauge-labels .mid{transform:translateX(6px)}
+.gate-note{margin-top:22px;padding:15px 17px;border-radius:14px;font-size:14.5px;border:1px solid var(--border-soft);
+  background:rgba(11,11,19,.9);color:#c6c1d6}
+.gate-note b{color:var(--text)}
+.mini-recs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
+.mini-recs button{width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:rgba(11,11,19,.92);border:1px solid var(--border-soft);border-radius:13px;padding:11px 14px;color:var(--text)}
+.mini-recs button:hover{border-color:rgba(242,179,61,.5)}
+.mini-thumb{width:38px;height:48px;border-radius:8px;flex:none;display:grid;place-items:center;
+  position:relative;overflow:hidden;
+  font-family:var(--font-display);font-weight:800;font-size:19px;color:#fff}
+/* Review-result thumbnails get the same real poster when the API sends
+   one; the gradient + initial remains the missing/error fallback. */
+.mini-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;display:block}
+.mini-thumb.has-poster{color:transparent}
+.mini-recs button>span:nth-child(2){min-width:0}
+.mini-recs .t{font-weight:800;font-size:14.5px;display:block;overflow-wrap:anywhere;line-height:1.35}
+.mini-recs .g{font-size:12.5px;color:var(--muted);display:block;overflow-wrap:anywhere;line-height:1.4}
+.mini-recs .s{margin-left:auto;font-family:var(--font-mono);font-size:12.5px;color:var(--gold-2);font-weight:700;flex:none}
+.result-placeholder{display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px 10px;min-height:300px}
+/* Professional line icon (sentiment dial) instead of an emoji. */
+.result-placeholder .glyph{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;
+  display:grid;place-items:center;color:var(--gold);
+  border:1px solid rgba(242,179,61,.3);background:rgba(242,179,61,.06)}
+.empty-state .glyph{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted);
+  border:1px solid var(--border);background:var(--panel-2)}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps>*,.sentiment-grid>*,.results-grid>*,.hero-grid>*{min-width:0}
+.step{background:rgba(17,17,27,.94);border:1px solid var(--border-soft);border-radius:var(--radius);padding:26px}
+.step .num{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--gold);
+  border:1px solid rgba(242,179,61,.4);border-radius:999px;padding:5px 12px;display:inline-block}
+.step h3{font-family:var(--font-display);font-size:21px;margin:16px 0 8px}
+.step p{color:var(--muted);font-size:14.5px;margin:0}
+.step code{font-family:var(--font-mono);font-size:12.5px;color:var(--gold-2);
+  background:rgba(242,179,61,.09);padding:2px 7px;border-radius:6px}
+.formula{max-width:100%;margin-top:16px;font-family:var(--font-mono);font-size:13px;color:var(--muted);
+  background:rgba(11,11,19,.92);border:1px solid var(--border-soft);border-radius:12px;padding:13px 15px;overflow-wrap:anywhere}
+
+
+footer{margin-top:70px;border-top:1px solid rgba(255,255,255,.12);padding:30px 0 44px;color:#b3aec4;font-size:13.5px;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.foot-in{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr}
+  .poster-wall{max-width:520px}
+}
+@media (max-width:760px){
+  .poster-wall{gap:10px;max-width:100%}
+  .eyebrow{border-radius:16px;line-height:1.6}
+  .suggestions li .hint{display:none}
+  .nav-links a{display:none}
+  .hero{padding-top:28px}
+  /* Stronger overlay on phones: portrait crop shows a brighter slice
+     of the video behind narrow text columns. */
+  .bg-overlay{background:
+    linear-gradient(180deg,rgba(5,7,14,.82),rgba(5,7,14,.68) 40%,rgba(5,7,14,.76) 72%,rgba(5,7,14,.88))}
+  .search-panel{padding:20px}
+  .search-row{flex-direction:column}
+  .search-row .btn{width:100%}
+  .results-grid{grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr))}
+  .sentiment-grid,.steps{grid-template-columns:1fr}
+  .sentiment-grid .panel{padding:21px}
+  .poster .big{font-size:62px}
+}
+@media (max-width:560px){
+  /* Brand + long status text would squeeze each other; keep the status dot. */
+  .brand small{display:none}
+  .status-pill{padding:9px}
+  #status-text{display:none}
+  .gauge-labels{font-size:10px;gap:4px}
+  .gauge-labels .mid{transform:none}
+}
+@media (max-width:440px){
+  .wrap{padding:0 16px}
+  .poster-wall{gap:8px}
+  .poster-tile{border-radius:11px}
+  .poster-tile .cap{font-size:9.5px;padding:20px 9px 9px}
+  .poster-tile .big{font-size:38px}
+  .results-grid{grid-template-columns:1fr}
+  .poster{aspect-ratio:16/9}
+  .hero-stats{gap:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<script>
+  try {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  } catch (e) { /* sandboxed frame: the main script below still scrolls to top */ }
+</script>
+<link rel="icon" href="data:," />
+<title>CineMatch — ML Movie Recommendation System</title>
+<meta name="description" content="A cinematic frontend for a TF-IDF + cosine similarity movie recommender with a sentiment gate." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="bg-video-wrap" aria-hidden="true">
+  <video class="bg-video" id="bg-video" muted playsinline
+         preload="auto" poster="{{ url_for('static', filename='videos/hero-poster.jpg') }}"
+         disablepictureinpicture tabindex="-1">
+    <source src="{{ url_for('static', filename='videos/hero-bg.mp4') }}" type="video/mp4" />
+  </video>
+  <div class="bg-overlay"></div>
+</div>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="CineMatch home">
+      <span class="mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M7 4v16M17 4v16M2.5 9h4.5M2.5 15h4.5M17 9h4.5M17 15h4.5"/></svg>
+      </span>
+      <span>CineMatch<small>ML Movie Recommender</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#recommend">Recommend</a>
+      <a href="#sentiment">Sentiment gate</a>
+      <a href="#how">How it works</a>
+      <span class="status-pill" id="status-pill"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking service…</span></span>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Heading + poster wall sit directly over the full-page
+         scroll-scrubbed background video (top of <body>). -->
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">TF-IDF · Cosine similarity · Sentiment analysis</span>
+        <h1>Find your next <span class="gold">favourite film.</span></h1>
+        <p class="lede">Pick a movie you love and the model reads its <strong>genres and story</strong>,
+          then ranks the closest matches in the catalogue. Tell it how you felt in a review,
+          and a <strong>sentiment gate</strong> decides whether to recommend more like it.</p>
+        <div class="hero-stats" aria-label="Model summary">
+          <div><b id="stat-titles">—</b><span>titles in catalogue</span></div>
+          <div><b>Top 5–15</b><span>ranked matches</span></div>
+          <div><b>0.30 / 0.70</b><span>sentiment thresholds</span></div>
+        </div>
+      </div>
+      <div class="poster-wall" id="poster-wall" aria-hidden="true"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="panel search-panel" id="recommend">
+      <h2>What did you enjoy?</h2>
+      <p class="sub">Start typing a title — suggestions come straight from the model’s catalogue.</p>
+      <form class="search-row" id="search-form" autocomplete="off">
+        <div class="combo" id="combo">
+          <span class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input id="movie-input" type="text" role="combobox" aria-expanded="false" aria-controls="suggestions"
+                 aria-autocomplete="list" aria-label="Movie title"
+                 placeholder="Try “Inception”, “Avatar”, “The Dark Knight”…" />
+          <button type="button" class="clear" id="clear-btn" aria-label="Clear search">×</button>
+          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching titles"></ul>
+        </div>
+        <button class="btn btn-primary" id="recommend-btn" type="submit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 14.6 8.6 21 9.3l-4.8 4.3 1.4 6.3L12 16.6l-5.6 3.3 1.4-6.3L3 9.3l6.4-.7z"/></svg>
+          Get recommendations
+        </button>
+      </form>
+      <div class="chips-row" id="chips-row" hidden>
+        <span class="label">Popular picks</span>
+        <span id="chips" style="display:contents"></span>
+      </div>
+      <div class="notice" id="search-notice" role="status"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="block" aria-labelledby="results-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="results-heading">Your recommendations</h2>
+        <p id="results-sub">The closest matches by cosine similarity, strongest first. Select any card to explore films like that one.</p>
+      </div>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-ghost filters-btn" id="filters-open"
+              aria-expanded="false" aria-controls="filters" aria-haspopup="dialog" aria-label="Filters">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+        Filters
+        <span class="filters-badge" id="filters-badge" hidden>0</span>
+      </button>
+    </div>
+    <div id="results" aria-live="polite">
+        <div class="empty-state">
+          <span class="glyph" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M7 4v16M17 4v16M2.5 9h4.5M2.5 15h4.5M17 9h4.5M17 15h4.5"/></svg></span>
+          <b>Nothing on the marquee yet</b>
+          Search for a film above and your closest matches will appear here.
+        </div>
+    </div>
+  </section>
+
+  <!-- SENTIMENT -->
+  <section class="block" id="sentiment" aria-labelledby="sentiment-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="sentiment-heading">The sentiment gate</h2>
+        <p>Write a short review of a film. The model estimates P(positive) — at or above <strong>0.70</strong> it recommends
+           more like it, at or below <strong>0.30</strong> the gate closes and nothing is suggested.</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="sentiment-grid">
+      <div class="panel review-panel">
+        <h3>Your review</h3>
+        <p class="sub">Be honest — the gate only opens when the review reads positively.</p>
+        <label class="field" for="review-title">Film you watched</label>
+        <input class="text-input" id="review-title" type="text" placeholder="e.g. Inception" autocomplete="off" />
+        <div style="height:16px"></div>
+        <label class="field" for="review-text">What did you think?</label>
+        <textarea class="text-input" id="review-text" maxlength="600"
+          placeholder="The story kept me hooked from the first scene…"></textarea>
+        <div class="char-count"><span id="char-count">0</span> / 600</div>
+        <div class="examples">
+          <span class="label">Try an example — click again for another:</span>
+          <button type="button" class="ex-btn ex-pos" data-example="positive" title="Cycle through 3 positive examples, mild to very strong"><span class="dot" aria-hidden="true"></span>Positive<span class="ex-count" aria-hidden="true"></span></button>
+          <button type="button" class="ex-btn ex-mix" data-example="mixed" title="Cycle through 3 mixed examples"><span class="dot" aria-hidden="true"></span>Mixed<span class="ex-count" aria-hidden="true"></span></button>
+          <button type="button" class="ex-btn ex-neg" data-example="negative" title="Cycle through 3 negative examples, mild to very strong"><span class="dot" aria-hidden="true"></span>Negative<span class="ex-count" aria-hidden="true"></span></button>
+        </div>
+        <button class="btn btn-primary" id="review-btn" type="button" style="width:100%">Analyse my review</button>
+        <div class="notice" id="review-notice" role="status"></div>
+      </div>
+
+      <div class="panel sentiment-result" id="sentiment-result" aria-live="polite">
+        <div class="result-placeholder" id="sentiment-placeholder">
+          <div>
+            <span class="glyph" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19a9 9 0 1 1 15 0"/><path d="M12 15.5 15.8 8"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><path d="M5.6 15.2h.01M7.4 10.6h.01M12 6.2h.01M16.6 10.6h.01M18.4 15.2h.01" stroke-width="2.4"/></svg>
+            </span>
+            <b style="color:var(--text);font-family:var(--font-display);font-size:19px">Awaiting your verdict</b>
+            <p style="margin:6px 0 0">Your sentiment score, gauge and gate decision will land here.</p>
+          </div>
+        </div>
+        <div id="sentiment-output" hidden>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between">
+            <span class="badge" id="sentiment-badge"></span>
+            <div style="text-align:right">
+              <div class="prob-big"><span id="prob-value">0</span><small>%</small></div>
+              <div style="font-size:12px;color:var(--faint);font-weight:700;letter-spacing:.06em;text-transform:uppercase">P(positive)</div>
+            </div>
+          </div>
+          <p class="decision" id="decision-text"></p>
+          <p class="decision-sub" id="decision-sub"></p>
+          <div class="gauge-wrap">
+            <div class="gauge" role="img" id="gauge" aria-label="Sentiment probability gauge">
+              <div class="zone z-neg"></div><div class="zone z-neu"></div><div class="zone z-pos"></div>
+              <div class="marker" id="gauge-marker" style="left:50%"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>0 · Negative</span><span class="mid">0.30</span><span>Neutral</span><span>0.70</span><span>Positive · 1</span>
+            </div>
+          </div>
+          <div class="gate-note" id="gate-note"></div>
+          <ul class="mini-recs" id="mini-recs"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="block" id="how" aria-labelledby="how-heading">
+    <div class="section-head">
+      <div>
+        <h2 id="how-heading">How the model thinks</h2>
+        <p>Three classic NLP ideas, chained together — no black box.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <span class="num">STEP 01</span>
+        <h3>TF-IDF turns films into vectors</h3>
+        <p>Each movie’s <code>candidate</code> text — built from the film’s genres and overview —
+           is tokenised and weighted with TF-IDF, so distinctive words count more than common ones.</p>
+        <div class="formula">tf-idf(t, d) = tf(t, d) × log( N / df(t) )</div>
+      </article>
+      <article class="step">
+        <span class="num">STEP 02</span>
+        <h3>Cosine similarity ranks neighbours</h3>
+        <p>Your film’s vector is compared against every other title. The angle between vectors becomes a
+           similarity score from 0 to 1, and the nearest neighbours are returned, best first — Top 5, 10 or 15, as you choose in the filters.</p>
+        <div class="formula">cos(θ) = (A · B) / (‖A‖ × ‖B‖)</div>
+      </article>
+      <article class="step">
+        <span class="num">STEP 03</span>
+        <h3>Sentiment guards the gate</h3>
+        <p>A sentiment classifier scores your review as P(positive). At <code>≥ 0.70</code> it is Positive,
+           at <code>≤ 0.30</code> Negative — and a negative verdict returns no recommendations at all.</p>
+        <div class="formula">recommend ⇔ P(positive) &gt; 0.30</div>
+      </article>
+    </div>
+  </section>
+
+
+  <footer>
+    <div class="foot-in">
+      <span><strong style="color:var(--muted)">CineMatch</strong> — a Machine Learning / NLP movie recommendation project.</span>
+      <span style="font-family:var(--font-mono);font-size:12px">Flask · TF-IDF · cosine similarity · sentiment gate</span>
+    </div>
+  </footer>
+</main>
+
+<!-- Filter drawer: hidden off-canvas by default. Changes inside are a draft
+     until "Apply filters" is clicked; closing without applying restores the
+     previously applied filters, so the page behind never jumps. -->
+<div class="filter-overlay" id="filter-overlay" aria-hidden="true"></div>
+<aside class="filters" id="filters" role="dialog" aria-modal="true"
+       aria-labelledby="filters-title" aria-hidden="true" inert>
+  <div class="filters-head">
+    <div>
+      <h3 id="filters-title">Filters</h3>
+      <p>Narrow the recommendations, then apply.</p>
+    </div>
+    <button type="button" class="filters-close" id="filters-close" aria-label="Close filters">×</button>
+  </div>
+  <div class="filters-body" id="filters-body">
+    <div class="filter-group">
+      <span>Genre</span>
+      <div class="genre-list" id="filter-genres"></div>
+    </div>
+    <div class="filter-group">
+      <span>Release year</span>
+      <div class="year-row">
+        <select id="year-from" aria-label="Release year from"></select>
+        <span aria-hidden="true">–</span>
+        <select id="year-to" aria-label="Release year to"></select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label for="min-rating">Minimum rating</label>
+      <select id="min-rating">
+        <option value="">Any rating</option>
+        <option value="6">★ 6 and up</option>
+        <option value="7">★ 7 and up</option>
+        <option value="7.5">★ 7.5 and up</option>
+        <option value="8">★ 8 and up</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span>Show</span>
+      <div class="topn-row" role="radiogroup" aria-label="Number of recommendations">
+        <label><input type="radio" name="top-n" value="5" checked aria-label="Top 5" />Top 5</label>
+        <label><input type="radio" name="top-n" value="10" aria-label="Top 10" />Top 10</label>
+        <label><input type="radio" name="top-n" value="15" aria-label="Top 15" />Top 15</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label for="sort-by">Sort by</label>
+      <select id="sort-by">
+        <option value="similarity">Similarity</option>
+        <option value="rating">Highest rating</option>
+        <option value="newest">Newest first</option>
+      </select>
+    </div>
+    <p class="hint">Nothing changes until you tap <strong>Apply filters</strong>.
+      Closing the drawer without applying keeps your previous filters.</p>
+  </div>
+  <div class="filters-foot">
+    <button type="button" class="clear-filters" id="clear-filters">Clear filters</button>
+    <button type="button" class="btn btn-primary" id="apply-filters">Apply filters</button>
+  </div>
+</aside>
+
+<!-- Catalogue injected by Flask/Jinja: titles=sorted movie titles. -->
+<script id="titles-data" type="application/json">{{ titles | tojson }}</script>
+
+<!-- All frontend logic: static/js/app.js (must come after titles-data) -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
